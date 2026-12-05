@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Portfolio of Akhil Sharma, M.Tech student in Data Science and Analytics. Projects in forecasting, dashboards and NLP.">
+<title>Akhil Sharma Portfolio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Hanken+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky left rail (name, section nav, theme) beside one reading column. The single bold moment is the rolling-origin forecast explorer in the hero; everything else stays quiet. */
+:root {
+  --bg: #F1F5F4;
+  --surface: #FFFFFF;
+  --ink: #0F1F1E;
+  --muted: #51615F;
+  --line: #D5DFDD;
+  --accent: #0B6B63;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #DCEFEC;
+  --warm: #B4440B;
+  --shade: #E4EDEB;
+  --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0A1413; --surface: #101D1C; --ink: #E7F0EE; --muted: #97ABA8; --line: #223836;
+    --accent: #45D6C4; --accent-ink: #04201D; --accent-soft: #12302D; --warm: #F59A5B; --shade: #0E2120;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0A1413; --surface: #101D1C; --ink: #E7F0EE; --muted: #97ABA8; --line: #223836;
+  --accent: #45D6C4; --accent-ink: #04201D; --accent-soft: #12302D; --warm: #F59A5B; --shade: #0E2120;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 400 16px/1.6 var(--font-body);
+  padding-block: 20px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.1; letter-spacing: -0.01em; }
+p { margin: 0; }
+.mono { font-family: var(--font-mono); }
+.label { font: 500 12px/1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+.shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; max-width: 1120px; margin: 0 auto; }
+@media (min-width: 960px) {
+  .shell { grid-template-columns: 220px minmax(0, 1fr); gap: 64px; }
+  .rail { position: sticky; top: 0; align-self: start; height: calc(100vh - 40px); }
+}
+
+/* Rail */
+.rail { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.mark { font: 700 22px/1 var(--font-display); text-decoration: none; letter-spacing: -0.02em; }
+.rail nav { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+@media (min-width: 960px) { .rail nav { flex-direction: column; flex-wrap: nowrap; gap: 2px; } }
+.rail nav a { text-decoration: none; color: var(--muted); font-size: 15px; padding: 5px 0 5px 12px; border-left: 2px solid var(--line); transition: color .15s, border-color .15s; }
+.rail nav a:hover { color: var(--ink); }
+.rail nav a.on { color: var(--ink); border-left-color: var(--accent); font-weight: 600; }
+.rail-foot { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+@media (min-width: 960px) { .rail-foot { margin-top: auto; } }
+.avail { font-size: 13px; color: var(--muted); max-width: 30ch; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: 500;
+  text-decoration: none; transition: border-color .15s, background .15s;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.sm { padding: 5px 10px; font-size: 13px; }
+
+main { min-width: 0; display: flex; flex-direction: column; gap: 72px; }
+section { min-width: 0; scroll-margin-top: 20px; }
+section > h2 { font-size: clamp(26px, 4vw, 34px); margin-bottom: 20px; }
+
+/* Hero */
+.hero { display: flex; flex-direction: column; gap: 22px; }
+.hero h1 { font-size: clamp(44px, 9vw, 84px); font-weight: 800; letter-spacing: -0.035em; line-height: 0.95; }
+.hero .lead { font-size: clamp(18px, 2.4vw, 22px); line-height: 1.45; max-width: 46ch; color: var(--ink); }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Explorer */
+.explorer { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ex-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: baseline; }
+.ex-head h2 { font-size: 20px; margin: 0; }
+.tag-note { font: 500 11px/1.3 var(--font-mono); color: var(--warm); letter-spacing: .04em; text-transform: uppercase; }
+.ex-copy { font-size: 14px; color: var(--muted); max-width: 72ch; }
+.plot { width: 100%; overflow-x: auto; }
+.plot svg { display: block; width: 100%; min-width: 520px; height: auto; }
+.ax text { font: 11px var(--font-mono); fill: var(--muted); }
+.grid line { stroke: var(--line); stroke-width: 1; }
+.hist { fill: var(--shade); }
+.l-obs-future { stroke: var(--line); fill: none; stroke-width: 1.6; }
+.l-obs { stroke: var(--ink); fill: none; stroke-width: 1.8; stroke-linejoin: round; }
+.l-per { stroke: var(--warm); fill: none; stroke-width: 1.5; stroke-dasharray: 4 3; }
+.l-mod { stroke: var(--accent); fill: none; stroke-width: 2; }
+.origin { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; }
+.d-obs { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.d-per { fill: var(--warm); }
+.d-mod { fill: var(--accent); }
+.o-lab { font: 500 11px var(--font-mono); fill: var(--ink); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.range-wrap { display: flex; align-items: center; gap: 10px; flex: 1 1 260px; min-width: 0; }
+.range-wrap input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+.checks { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; }
+.checks label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+.checks input { accent-color: var(--accent); }
+.sw { width: 18px; height: 0; border-top: 2px solid; display: inline-block; }
+.sw.per { border-color: var(--warm); border-top-style: dashed; }
+.sw.mod { border-color: var(--accent); }
+.sw.obs { border-color: var(--ink); }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 460px; }
+th, td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font: 500 11px/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+td.num { font-family: var(--font-mono); font-size: 13px; }
+tr:last-child td { border-bottom: 0; }
+
+/* About */
+.about { display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) { .about { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px; } }
+.about p { max-width: 60ch; }
+.about p + p { margin-top: 14px; }
+.facts { margin: 0; display: grid; gap: 0; align-content: start; }
+.facts div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.facts div:first-child { border-top: 1px solid var(--line); }
+.facts dt { color: var(--muted); font-size: 14px; }
+.facts dd { margin: 0; font: 500 14px var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Projects */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.pill {
+  cursor: pointer; border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 6px 14px; font-size: 14px; transition: background .15s, border-color .15s;
+}
+.pill:hover { border-color: var(--accent); }
+.pill[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.count { font: 12px var(--font-mono); color: var(--muted); margin-left: auto; }
+.plist { list-style: none; margin: 0; padding: 0; }
+.proj { border-top: 1px solid var(--line); padding: 22px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; scroll-margin-top: 20px; }
+.proj:last-child { border-bottom: 1px solid var(--line); }
+.proj:target .ptitle { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 6px; text-decoration-thickness: 2px; }
+@media (min-width: 720px) { .proj { grid-template-columns: 130px minmax(0, 1fr); gap: 28px; } }
+.pmeta { font: 500 12px/1.5 var(--font-mono); color: var(--muted); letter-spacing: .04em; }
+.pmeta .st { display: inline-block; margin-top: 6px; color: var(--accent); }
+.ptitle { font-size: 21px; line-height: 1.2; }
+.psum { color: var(--muted); margin-top: 6px; max-width: 62ch; }
+.stack { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.stack span { font: 500 12px var(--font-mono); padding: 3px 9px; border-radius: 6px; background: var(--accent-soft); }
+.toggle { margin-top: 12px; background: none; border: 0; padding: 4px 0; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--accent); display: inline-flex; gap: 6px; align-items: center; }
+.toggle::after { content: "+"; font-family: var(--font-mono); }
+.toggle[aria-expanded="true"]::after { content: "\2212"; }
+.details ul { margin: 12px 0 0; padding-left: 20px; max-width: 62ch; }
+.details li { margin-bottom: 6px; }
+.details li::marker { color: var(--accent); }
+.empty { padding: 28px 0; color: var(--muted); }
+
+.verdict { font-size: 14px; font-weight: 600; color: var(--accent); min-height: 1.5em; }
+
+/* Lab */
+.lab-intro { color: var(--muted); max-width: 64ch; margin-bottom: 18px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.tab { cursor: pointer; border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: 500; }
+.tab:hover { border-color: var(--accent); }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.panel[hidden] { display: none; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@media (min-width: 720px) { .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+textarea, input[type=number], select {
+  width: 100%; font: 400 15px/1.5 var(--font-body); color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px;
+}
+textarea { min-height: 96px; resize: vertical; }
+textarea:focus-visible, input[type=number]:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.meters { display: grid; gap: 14px; }
+.meter-row { display: grid; gap: 6px; }
+.meter-top { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.meter-top b { font: 500 15px var(--font-mono); font-variant-numeric: tabular-nums; }
+.meter { height: 10px; background: var(--shade); border-radius: 999px; overflow: hidden; }
+.meter span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .25s; }
+.toks { font: 400 14px/1.9 var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+.toks mark { background: var(--accent-soft); color: var(--ink); border-radius: 4px; padding: 1px 4px; }
+.note { font-size: 13px; color: var(--muted); max-width: 70ch; }
+table.in { min-width: 0; width: auto; }
+table.in th, table.in td { text-align: center; }
+table.in th:first-child { text-align: left; }
+table.in input { width: 90px; text-align: center; font-family: var(--font-mono); }
+.res { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+@media (min-width: 720px) { .res { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 32px; } }
+.res .facts div:first-child { border-top: 1px solid var(--line); }
+.callout { padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--bg); border-radius: 0 8px 8px 0; font-size: 14px; }
+.callout.warn { border-left-color: var(--warm); }
+
+/* Skills */
+.sgroups { display: grid; gap: 22px; }
+.sg h3 { font: 500 12px/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 5px 11px; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
+button.chip { cursor: pointer; transition: border-color .15s, background .15s; }
+button.chip:hover { border-color: var(--accent); }
+button.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chip .n { font: 500 11px var(--font-mono); background: var(--accent-soft); color: var(--ink); border-radius: 999px; padding: 1px 7px; }
+button.chip[aria-pressed="true"] .n { background: var(--accent-ink); color: var(--accent); }
+.hint { font-size: 13px; color: var(--muted); margin-top: 16px; }
+.used { margin-top: 14px; padding: 14px 16px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 8px 8px 0; font-size: 15px; }
+.used[hidden] { display: none; }
+.used ul { margin: 6px 0 0; padding-left: 18px; }
+.used a { color: var(--accent); font-weight: 600; }
+
+/* Timeline */
+.tl { display: grid; gap: 22px; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding-top: 18px; border-top: 1px solid var(--line); }
+@media (min-width: 720px) { .row { grid-template-columns: 170px minmax(0, 1fr); gap: 28px; } }
+.row h3 { font-size: 19px; line-height: 1.25; }
+.row .sub { color: var(--muted); font-size: 15px; margin-top: 2px; }
+.row ul { margin: 10px 0 0; padding-left: 20px; max-width: 62ch; }
+.row li { margin-bottom: 4px; }
+.row .when { font: 500 12px/1.5 var(--font-mono); color: var(--muted); letter-spacing: .04em; }
+.grade { font: 500 13px var(--font-mono); color: var(--accent); margin-top: 6px; }
+.sub-h { font: 600 15px var(--font-display); margin: 30px 0 4px; }
+
+/* Contact */
+.clist { display: grid; gap: 0; max-width: 640px; }
+.crow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.crow:first-child { border-top: 1px solid var(--line); }
+.crow .label { width: 84px; flex: none; }
+.crow .val { flex: 1 1 220px; min-width: 0; font: 500 15px var(--font-mono); overflow-wrap: anywhere; user-select: all; }
+.crow a.val { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; user-select: auto; }
+.crow a.val:hover { text-decoration-color: var(--accent); }
+footer { color: var(--muted); font-size: 13px; padding-top: 8px; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 20; }
+.toast.show { opacity: 1; transform: translateX(-50%); }
+</style>
+<style>html{color-scheme:light}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <a class="mark" href="#top">A. Sharma</a>
+    <nav aria-label="Sections">
+      <a href="#about" data-nav>About</a>
+      <a href="#projects" data-nav>Projects</a>
+      <a href="#lab" data-nav>Try it</a>
+      <a href="#skills" data-nav>Skills</a>
+      <a href="#experience" data-nav>Experience</a>
+      <a href="#education" data-nav>Education</a>
+      <a href="#contact" data-nav>Contact</a>
+    </nav>
+    <div class="rail-foot">
+      <p class="avail">Seeking a Data Analyst or Data Science role.</p>
+      <button class="btn sm" id="themeBtn" type="button" aria-label="Change theme">Theme: Auto</button>
+    </div>
+  </aside>
+
+  <main id="top">
+    <header class="hero">
+      <p class="label">M.Tech, Data Science and Analytics &middot; Lovely Professional University</p>
+      <h1>Akhil Sharma</h1>
+      <p class="lead">I analyze data and build forecasting models on climate, agriculture, air quality and water levels, then turn the results into dashboards people can use.</p>
+      <div class="cta">
+        <a class="btn primary" href="#projects">See projects</a>
+        <a class="btn" href="#lab">Try the tools</a>
+        <a class="btn" href="#contact">Get in touch</a>
+      </div>
+
+      <div class="explorer" aria-labelledby="exh">
+        <div class="ex-head">
+          <h2 id="exh">Rolling-origin validation, step by step</h2>
+          <span class="tag-note">Synthetic data, not project results</span>
+        </div>
+        <p class="ex-copy">My water-level project forecasts one hour ahead and is scored against a persistence baseline. Move the origin along the series: at each step the forecast is made from data up to that hour, then compared with what actually happened one hour later.</p>
+        <div class="plot"><svg id="chart" viewBox="0 0 760 300" role="img" aria-label="Line chart of a synthetic hourly series with persistence and model forecasts up to the selected origin hour"></svg></div>
+        <div class="controls">
+          <div class="range-wrap">
+            <button class="btn sm" id="play" type="button">Play</button>
+            <label for="origin" class="label" style="white-space:nowrap">Origin hour</label>
+            <input id="origin" type="range" min="2" max="70" value="36" step="1">
+            <span class="mono" id="originVal" style="min-width:2.5ch;text-align:right">36</span>
+          </div>
+          <div class="checks">
+            <label for="showObs"><input id="showObs" type="checkbox" checked><span class="sw obs"></span>Observed</label>
+            <label for="showPer"><input id="showPer" type="checkbox" checked><span class="sw per"></span>Persistence</label>
+            <label for="showMod"><input id="showMod" type="checkbox" checked><span class="sw mod"></span>Model</label>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="range-wrap">
+            <label for="kSlope" class="label" style="white-space:nowrap">Model responsiveness</label>
+            <input id="kSlope" type="range" min="0" max="1.5" step="0.05" value="0.75">
+            <span class="mono" id="kVal" style="min-width:4ch;text-align:right">0.75</span>
+          </div>
+          <div class="range-wrap">
+            <label for="noiseAmt" class="label" style="white-space:nowrap">Model noise</label>
+            <input id="noiseAmt" type="range" min="0" max="0.5" step="0.01" value="0.16">
+            <span class="mono" id="nVal" style="min-width:4ch;text-align:right">0.16</span>
+          </div>
+          <button class="btn sm" id="resetParams" type="button">Reset</button>
+        </div>
+        <p class="verdict" id="verdict"></p>
+        <div class="tbl">
+          <table>
+            <thead><tr><th scope="col">At the origin</th><th scope="col">Forecast</th><th scope="col">Abs. error</th><th scope="col">MAE so far</th><th scope="col">RMSE so far</th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <p class="ex-copy">Persistence carries the last observed value forward. The model line is a synthetic stand-in: the last value plus responsiveness times the latest change, plus random noise. Slide both settings to see when it beats persistence and when it does not. Units are arbitrary.</p>
+      </div>
+    </header>
+
+    <section id="about" aria-labelledby="h-about">
+      <h2 id="h-about">About</h2>
+      <div class="about">
+        <div>
+          <p>I am an M.Tech student in Data Science and Analytics with hands-on experience in data analysis, machine learning and visualization using Python, SQL, R, Power BI and Excel.</p>
+          <p>I have built dashboards and forecasting projects on climate, agriculture, air-quality and water-level data, and co-authored a research paper on natural language processing. I am looking for a Data Analyst or Data Science role.</p>
+        </div>
+        <dl class="facts">
+          <div><dt>Programme</dt><dd>M.Tech, 2025&ndash;2027</dd></div>
+          <div><dt>CGPA</dt><dd>8.55 / 10</dd></div>
+          <div><dt>Studies reviewed</dt><dd>44</dd></div>
+          <div><dt>Projects below</dt><dd>6</dd></div>
+          <div><dt>Based in</dt><dd>Una, Himachal Pradesh</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="projects" aria-labelledby="h-projects">
+      <h2 id="h-projects">Projects</h2>
+      <div class="filters" role="group" aria-label="Filter projects" id="filters"></div>
+      <ol class="plist" id="plist"></ol>
+    </section>
+
+    <section id="lab" aria-labelledby="h-lab">
+      <h2 id="h-lab">Try it</h2>
+      <p class="lab-intro">Two small tools built on methods from my dissertation work. Everything runs in your browser on whatever you type. The examples are made up.</p>
+      <div class="tabs" role="tablist" aria-label="Tools">
+        <button class="tab" role="tab" id="tab-sim" aria-selected="true" aria-controls="panel-sim" type="button">Text similarity</button>
+        <button class="tab" role="tab" id="tab-stat" aria-selected="false" aria-controls="panel-stat" tabindex="-1" type="button">Chi-square vs Fisher</button>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-sim" aria-labelledby="tab-sim">
+        <div class="presets">
+          <span class="label">Examples</span>
+          <button class="btn sm" type="button" data-sim="0">Paraphrase</button>
+          <button class="btn sm" type="button" data-sim="1">Near copy</button>
+          <button class="btn sm" type="button" data-sim="2">Unrelated</button>
+        </div>
+        <div class="two">
+          <div class="field"><label class="label" for="simA">Sentence A</label><textarea id="simA"></textarea></div>
+          <div class="field"><label class="label" for="simB">Sentence B</label><textarea id="simB"></textarea></div>
+        </div>
+        <div class="meters">
+          <div class="meter-row"><div class="meter-top"><span>Jaccard (word sets)</span><b id="jacV">0.00</b></div><div class="meter"><span id="jacM"></span></div></div>
+          <div class="meter-row"><div class="meter-top"><span>TF-IDF cosine</span><b id="cosV">0.00</b></div><div class="meter"><span id="cosM"></span></div></div>
+        </div>
+        <div class="two">
+          <div><p class="label" style="margin-bottom:6px">A, shared words marked</p><p class="toks" id="tokA"></p></div>
+          <div><p class="label" style="margin-bottom:6px">B, shared words marked</p><p class="toks" id="tokB"></p></div>
+        </div>
+        <p class="note">Jaccard is shared words divided by all distinct words. TF-IDF cosine weights words by how rare they are across the two sentences (smoothed IDF), then compares the angle between the vectors. Both only count matching words, so a good paraphrase can score low. That gap is why semantic methods are worth studying.</p>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-stat" aria-labelledby="tab-stat" hidden>
+        <div class="presets">
+          <span class="label">Examples</span>
+          <button class="btn sm" type="button" data-stat="0">Moderate counts</button>
+          <button class="btn sm" type="button" data-stat="1">Small counts</button>
+        </div>
+        <div class="tbl">
+          <table class="in">
+            <thead><tr><th scope="col">Observed</th><th scope="col">Yes</th><th scope="col">No</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Group A</th><td><input id="sa" type="number" min="0" max="1000" step="1" value="18" aria-label="Group A, Yes"></td><td><input id="sb" type="number" min="0" max="1000" step="1" value="7" aria-label="Group A, No"></td></tr>
+              <tr><th scope="row">Group B</th><td><input id="sc" type="number" min="0" max="1000" step="1" value="9" aria-label="Group B, Yes"></td><td><input id="sd" type="number" min="0" max="1000" step="1" value="16" aria-label="Group B, No"></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="controls">
+          <div class="checks"><label for="yates"><input id="yates" type="checkbox">Yates continuity correction</label></div>
+          <div class="field" style="flex-direction:row;align-items:center;gap:10px"><label class="label" for="alpha">Significance level</label>
+            <select id="alpha" style="width:auto"><option value="0.05" selected>0.05</option><option value="0.01">0.01</option><option value="0.10">0.10</option></select></div>
+        </div>
+        <div id="statOut"></div>
+        <p class="note">Rows and columns are placeholders. Use any 2x2 table, for example correct and incorrect predictions from two methods. Chi-square uses the large-sample approximation with 1 degree of freedom. Fisher&rsquo;s exact test (two-sided) sums the probabilities of every table no more likely than the observed one.</p>
+      </div>
+    </section>
+
+    <section id="skills" aria-labelledby="h-skills">
+      <h2 id="h-skills">Skills</h2>
+      <div class="sgroups" id="sgroups"></div>
+      <p class="hint">Skills with a number are used in projects on this page. Select one to see which.</p>
+      <div class="used" id="used" hidden aria-live="polite"></div>
+    </section>
+
+    <section id="experience" aria-labelledby="h-exp">
+      <h2 id="h-exp">Experience</h2>
+      <div class="tl">
+        <div class="row">
+          <div class="when">Jan 2025 &ndash; Jun 2025</div>
+          <div>
+            <h3>Flutter Intern</h3>
+            <p class="sub">Iseakai Tech</p>
+            <ul>
+              <li>Built responsive Flutter UI components with state management and API integration for backend data.</li>
+              <li>Tested and debugged the app, fixing UI responsiveness issues across screen sizes.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="education" aria-labelledby="h-edu">
+      <h2 id="h-edu">Education</h2>
+      <div class="tl">
+        <div class="row">
+          <div class="when">2025 &ndash; 2027</div>
+          <div>
+            <h3>M.Tech, Data Science and Analytics</h3>
+            <p class="sub">Lovely Professional University, Punjab</p>
+            <p class="grade">CGPA 8.55 / 10</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="when">2021 &ndash; 2025</div>
+          <div>
+            <h3>B.Tech, Computer Science and Engineering</h3>
+            <p class="sub">ABV Govt. Institute of Engg. &amp; Tech., Shimla</p>
+            <p class="grade">CGPA 7.12 / 9.5</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="when">2020 &ndash; 2021</div>
+          <div>
+            <h3>Class XII</h3>
+            <p class="sub">DAV Public Model School, Una</p>
+            <p class="grade">90.04%</p>
+          </div>
+        </div>
+      </div>
+      <h3 class="sub-h">Certification</h3>
+      <div class="row" style="border-top:0;padding-top:0">
+        <div class="when">Jun 2025</div>
+        <div><p>Flutter Development</p></div>
+      </div>
+    </section>
+
+    <section id="contact" aria-labelledby="h-contact">
+      <h2 id="h-contact">Contact</h2>
+      <div class="clist">
+        <div class="crow"><span class="label">Email</span><span class="val" id="c-email">akhilsharma26004@gmail.com</span><button class="btn sm" type="button" data-copy="c-email">Copy</button></div>
+        <div class="crow"><span class="label">Phone</span><span class="val" id="c-phone">+91 9015247970</span><button class="btn sm" type="button" data-copy="c-phone">Copy</button></div>
+        <div class="crow"><span class="label">LinkedIn</span><a class="val" href="https://www.linkedin.com/in/akhil-sharma" target="_blank" rel="noopener noreferrer">linkedin.com/in/akhil-sharma</a></div>
+        <div class="crow"><span class="label">GitHub</span><a class="val" href="https://github.com/akhilsharma26004" target="_blank" rel="noopener noreferrer">github.com/akhilsharma26004</a></div>
+        <div class="crow"><span class="label">Location</span><span class="val">Una, Himachal Pradesh, India</span></div>
+      </div>
+    </section>
+
+    <footer>Content from my resume. Updated December 2026.</footer>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* ---------- Theme ---------- */
+  var root = document.documentElement, themeBtn = $('#themeBtn');
+  var modes = ['auto', 'light', 'dark'], mode = 'auto';
+  try { var saved = localStorage.getItem('theme'); if (modes.indexOf(saved) > -1) mode = saved; } catch (e) {}
+  function applyTheme() {
+    if (mode === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', mode);
+    themeBtn.textContent = 'Theme: ' + mode.charAt(0).toUpperCase() + mode.slice(1);
+  }
+  themeBtn.addEventListener('click', function () {
+    mode = modes[(modes.indexOf(mode) + 1) % 3];
+    try { localStorage.setItem('theme', mode); } catch (e) {}
+    applyTheme();
+  });
+  applyTheme();
+
+  /* ---------- Toast + copy ---------- */
+  var toastEl = $('#toast'), toastT;
+  function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('show'); }, 1800); }
+  function selectText(el) { var r = document.createRange(); r.selectNodeContents(el); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  $$('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var el = document.getElementById(b.getAttribute('data-copy'));
+      var text = el.textContent.trim();
+      var done = function () { toast('Copied ' + text); };
+      var fail = function () { selectText(el); toast('Selected. Press Ctrl+C to copy.'); };
+      try { navigator.clipboard.writeText(text).then(done, fail); } catch (e) { fail(); }
+    });
+  });
+
+  /* ---------- Projects ---------- */
+  var projects = [
+    { id: 'p-plagiarism', title: 'Explainable Deep Learning Approach for Semantic Plagiarism Detection', date: 'M.Tech dissertation', status: 'Paper under review', kinds: ['research', 'ml'],
+      sum: 'A systematic review of 44 semantic plagiarism detection studies, plus baseline experiments on the MRPC dataset.',
+      stack: ['Python', 'NLP'],
+      uses: ['Python', 'Natural Language Processing', 'Statistical Testing', 'Model Evaluation'],
+      bullets: ['Co-authored a systematic review of 44 semantic plagiarism detection studies, under review at ICARIES 2027.', 'Ran MRPC baselines (Jaccard, TF-IDF cosine, logistic regression) and applied chi-square and Fisher’s exact tests.'] },
+    { id: 'p-climate', title: 'Data-Driven Analysis and Prediction of Indian Climate Patterns', date: 'Apr 2026', kinds: ['ml'],
+      sum: 'A machine learning system that analyzes and forecasts Indian climate patterns from 2024–2025 environmental data.',
+      stack: ['Python', 'Machine Learning', 'Matplotlib', 'Seaborn'],
+      uses: ['Python', 'Matplotlib', 'Seaborn', 'Exploratory Data Analysis (EDA)', 'Predictive Modeling', 'Time-Series Forecasting'],
+      bullets: ['Built a machine learning-based system to analyze and forecast Indian climate patterns using 2024–2025 environmental datasets.', 'Performed EDA to identify seasonal trends and relationships between temperature, rainfall, and humidity, and presented findings with Matplotlib and Seaborn visualizations.'] },
+    { id: 'p-agri', title: 'AgriInsights Dashboard', date: 'Apr 2026', kinds: ['dash'],
+      sum: 'An interactive Power BI dashboard on global agricultural performance and rural development.',
+      stack: ['Power BI'],
+      uses: ['Power BI'],
+      bullets: ['Built an interactive Power BI dashboard analyzing global agricultural performance and rural development across multidimensional datasets.', 'Visualized KPIs such as agricultural GDP contribution, rural electricity access, fertilizer use, and rural population growth, with interactive filters for decision-making.'] },
+    { id: 'p-aqi', title: 'AQI and Pollutant Dominance Dashboard', date: 'Oct 2025', kinds: ['dash'],
+      sum: 'An Excel dashboard that compares air quality across cities and states.',
+      stack: ['Excel', 'PivotTables'],
+      uses: ['Excel (PivotTables, Slicers, Charts)'],
+      bullets: ['Built an Excel dashboard with PivotTables, charts, and slicers to compare air quality across cities and states.'] },
+    { id: 'p-water', title: 'One-Hour-Ahead Water-Level Forecasting', date: 'Ongoing', status: 'In progress', kinds: ['ml', 'dash'],
+      sum: 'Random Forest forecasts from rainfall-grid features, checked against a persistence baseline, with a Shiny dashboard.',
+      stack: ['R', 'Random Forest', 'R Shiny'],
+      uses: ['R', 'R Shiny', 'Predictive Modeling', 'Time-Series Forecasting', 'Model Evaluation'],
+      bullets: ['Developing Random Forest models from rainfall-grid features, evaluated by rolling-origin validation against a persistence baseline (MAE, RMSE).', 'Built an R Shiny dashboard for forecasts.'] },
+    { id: 'p-sarathy', title: 'Himachal Sarathy App', date: 'Jan – Jun 2025', kinds: ['app'],
+      sum: 'A mobile app for bus fare calculation and ticket booking.',
+      stack: ['Flutter', 'Dart'],
+      uses: ['Dart'],
+      bullets: ['Developed a mobile app for bus fare calculation and ticket booking (GitHub: himachal_sarathy).'] }
+  ];
+  var kindLabels = [['all', 'All'], ['ml', 'Machine learning'], ['dash', 'Dashboards'], ['research', 'Research'], ['app', 'Mobile']];
+  var kind = 'all';
+  var filtersEl = $('#filters'), plist = $('#plist');
+
+  function renderFilters() {
+    filtersEl.innerHTML = kindLabels.map(function (k) {
+      return '<button type="button" class="pill" data-kind="' + k[0] + '" aria-pressed="' + (kind === k[0]) + '">' + k[1] + '</button>';
+    }).join('') + '<span class="count" id="count"></span>';
+  }
+  function renderProjects() {
+    var shown = projects.filter(function (p) { return kind === 'all' || p.kinds.indexOf(kind) > -1; });
+    plist.innerHTML = shown.map(function (p, i) {
+      var open = i === 0 && kind === 'all';
+      return '<li class="proj" id="' + p.id + '">' +
+        '<div class="pmeta">' + p.date + (p.status ? '<br><span class="st">' + p.status + '</span>' : '') + '</div>' +
+        '<div><h3 class="ptitle">' + p.title + '</h3><p class="psum">' + p.sum + '</p>' +
+        '<div class="stack">' + p.stack.map(function (s) { return '<span>' + s + '</span>'; }).join('') + '</div>' +
+        '<button type="button" class="toggle" aria-expanded="' + open + '" aria-controls="' + p.id + '-d">Details</button>' +
+        '<div class="details" id="' + p.id + '-d"' + (open ? '' : ' hidden') + '><ul>' + p.bullets.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul></div></div></li>';
+    }).join('');
+    if (!shown.length) plist.innerHTML = '<li class="empty">No projects in this category.</li>';
+    var c = $('#count'); if (c) c.textContent = shown.length + ' of ' + projects.length;
+  }
+  function setOpen(li, open) {
+    var t = $('.toggle', li), d = $('.details', li);
+    t.setAttribute('aria-expanded', String(open)); d.hidden = !open;
+  }
+  filtersEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-kind]'); if (!b) return;
+    kind = b.getAttribute('data-kind');
+    renderFilters(); renderProjects();
+  });
+  plist.addEventListener('click', function (e) {
+    var t = e.target.closest('.toggle'); if (!t) return;
+    setOpen(t.closest('.proj'), t.getAttribute('aria-expanded') !== 'true');
+  });
+  renderFilters(); renderProjects();
+
+  /* ---------- Skills ---------- */
+  var groups = [
+    ['Programming languages', ['Python', 'SQL', 'R', 'C++', 'Dart', 'Scala']],
+    ['Data analysis and machine learning', ['Pandas', 'NumPy', 'SciPy', 'Scikit-learn', 'Exploratory Data Analysis (EDA)', 'Predictive Modeling', 'Time-Series Forecasting', 'Statistical Testing', 'Model Evaluation', 'Natural Language Processing']],
+    ['Data visualization and BI', ['Power BI', 'Excel (PivotTables, Slicers, Charts)', 'Matplotlib', 'Seaborn', 'R Shiny']],
+    ['Databases and tools', ['SQL', 'MongoDB', 'Git', 'GitHub', 'REST APIs', 'Data Structures and Algorithms']]
+  ];
+  var sg = $('#sgroups'), used = $('#used'), activeSkill = null;
+  function projectsFor(skill) { return projects.filter(function (p) { return p.uses.indexOf(skill) > -1; }); }
+  sg.innerHTML = groups.map(function (g, gi) {
+    return '<div class="sg"><h3>' + g[0] + '</h3><div class="chips">' + g[1].map(function (s) {
+      var n = projectsFor(s).length;
+      return n ? '<button type="button" class="chip" aria-pressed="false" data-skill="' + s + '" data-g="' + gi + '">' + s + '<span class="n">' + n + '</span></button>'
+               : '<span class="chip">' + s + '</span>';
+    }).join('') + '</div></div>';
+  }).join('');
+  sg.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-skill]'); if (!b) return;
+    var s = b.getAttribute('data-skill');
+    var same = activeSkill === s;
+    $$('[data-skill]', sg).forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+    if (same) { activeSkill = null; used.hidden = true; return; }
+    activeSkill = s;
+    $$('[data-skill="' + s.replace(/"/g, '\\"') + '"]', sg).forEach(function (x) { x.setAttribute('aria-pressed', 'true'); });
+    var list = projectsFor(s);
+    used.innerHTML = '<strong>' + s + '</strong> is used in:<ul>' + list.map(function (p) { return '<li><a href="#' + p.id + '">' + p.title + '</a></li>'; }).join('') + '</ul>';
+    used.hidden = false;
+  });
+
+  /* Open a project when linked to */
+  function openFromHash() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (id.indexOf('p-') !== 0) return;
+    var el = document.getElementById(id);
+    if (!el) { kind = 'all'; renderFilters(); renderProjects(); el = document.getElementById(id); }
+    if (el) { setOpen(el, true); el.scrollIntoView(); }
+  }
+  window.addEventListener('hashchange', openFromHash);
+  openFromHash();
+
+  /* ---------- Lab: tabs ---------- */
+  var tabs = $$('[role="tab"]'), panels = $$('[role="tabpanel"]');
+  function selectTab(t) {
+    tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
+    panels.forEach(function (p) { p.hidden = p.getAttribute('aria-labelledby') !== t.id; });
+  }
+  tabs.forEach(function (t, idx) {
+    t.addEventListener('click', function () { selectTab(t); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        var n = tabs[(idx + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        selectTab(n); n.focus();
+      }
+    });
+  });
+
+  /* ---------- Lab: text similarity ---------- */
+  var simPresets = [
+    ['The company said its quarterly profit rose sharply after strong demand for its products.', 'Strong demand for the firm’s products led to a sharp rise in its quarterly profit, the company said.'],
+    ['Machine learning models can learn patterns from data without being explicitly programmed.', 'Machine learning models can learn patterns from data without being programmed explicitly.'],
+    ['The monsoon brought heavy rainfall to the hills this week.', 'The compiler reported three errors in the main module.']
+  ];
+  var simA = $('#simA'), simB = $('#simB');
+  function tok(s) { return s.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []; }
+  function counts(arr) { var o = {}; arr.forEach(function (w) { o[w] = (o[w] || 0) + 1; }); return o; }
+  function pct(v) { return Math.round(v * 100) + '%'; }
+  function markup(arr, other) { return arr.map(function (w) { return other[w] ? '<mark>' + w + '</mark>' : w; }).join(' '); }
+  function simCompute() {
+    var A = tok(simA.value), B = tok(simB.value), ca = counts(A), cb = counts(B);
+    var vocab = Object.keys(ca).concat(Object.keys(cb).filter(function (w) { return !ca[w]; }));
+    var inter = 0, dot = 0, na = 0, nb = 0;
+    vocab.forEach(function (w) {
+      if (ca[w] && cb[w]) inter++;
+      var df = (ca[w] ? 1 : 0) + (cb[w] ? 1 : 0);
+      var idf = Math.log((1 + 2) / (1 + df)) + 1;
+      var x = (ca[w] || 0) * idf, y = (cb[w] || 0) * idf;
+      dot += x * y; na += x * x; nb += y * y;
+    });
+    var jac = vocab.length ? inter / vocab.length : 0;
+    var cos = na && nb ? dot / Math.sqrt(na * nb) : 0;
+    $('#jacV').textContent = jac.toFixed(2); $('#jacM').style.width = pct(jac);
+    $('#cosV').textContent = cos.toFixed(2); $('#cosM').style.width = pct(cos);
+    $('#tokA').innerHTML = A.length ? markup(A, cb) : '&ndash;';
+    $('#tokB').innerHTML = B.length ? markup(B, ca) : '&ndash;';
+  }
+  function loadSim(n) { simA.value = simPresets[n][0]; simB.value = simPresets[n][1]; simCompute(); }
+  simA.addEventListener('input', simCompute); simB.addEventListener('input', simCompute);
+  $$('[data-sim]').forEach(function (b) { b.addEventListener('click', function () { loadSim(+b.getAttribute('data-sim')); }); });
+  loadSim(0);
+
+  /* ---------- Lab: chi-square and Fisher ---------- */
+  function erfc(x) {
+    var z = Math.abs(x), t = 1 / (1 + 0.5 * z);
+    var r = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277)))))))));
+    return x >= 0 ? r : 2 - r;
+  }
+  var lf = [0];
+  function lfact(n) { for (var k = lf.length; k <= n; k++) lf[k] = lf[k - 1] + Math.log(k); return lf[n]; }
+  function lchoose(n, k) { return lfact(n) - lfact(k) - lfact(n - k); }
+  function fmtP(p) { return p < 0.0001 ? '< 0.0001' : p.toFixed(4); }
+  function cnt(sel) { var v = Math.floor(+$(sel).value); return isFinite(v) ? Math.max(0, Math.min(1000, v)) : 0; }
+  var statOut = $('#statOut');
+  function statCompute() {
+    var a = cnt('#sa'), b = cnt('#sb'), c = cnt('#sc'), d = cnt('#sd');
+    var n = a + b + c + d, r1 = a + b, r2 = c + d, c1 = a + c, c2 = b + d;
+    if (!n || !r1 || !r2 || !c1 || !c2) {
+      statOut.innerHTML = '<p class="callout warn">Enter counts so that every row and every column has at least one observation.</p>';
+      return;
+    }
+    var E = [r1 * c1 / n, r1 * c2 / n, r2 * c1 / n, r2 * c2 / n], O = [a, b, c, d];
+    var yates = $('#yates').checked, alpha = +$('#alpha').value;
+    var chi = 0;
+    O.forEach(function (o, k) { var dd = Math.abs(o - E[k]); if (yates) dd = Math.max(0, dd - 0.5); chi += dd * dd / E[k]; });
+    var pChi = erfc(Math.sqrt(chi / 2));
+    var lo = Math.max(0, c1 - r2), hi = Math.min(r1, c1), base = lchoose(n, c1);
+    var pObs = Math.exp(lchoose(r1, a) + lchoose(r2, c1 - a) - base), pF = 0, x;
+    for (x = lo; x <= hi; x++) { var px = Math.exp(lchoose(r1, x) + lchoose(r2, c1 - x) - base); if (px <= pObs * (1 + 1e-9)) pF += px; }
+    pF = Math.min(1, pF);
+    var or = b * c ? (a * d) / (b * c) : (a * d ? Infinity : NaN);
+    var orTxt = or === Infinity ? '&infin;' : isNaN(or) ? '&ndash;' : or.toFixed(2);
+    var small = Math.min.apply(null, E) < 5;
+    var sig = function (p) { return p < alpha ? 'significant' : 'not significant'; };
+    statOut.innerHTML =
+      '<div class="res"><dl class="facts">' +
+      '<div><dt>Chi-square' + (yates ? ' (Yates)' : '') + '</dt><dd>' + chi.toFixed(3) + '</dd></div>' +
+      '<div><dt>Degrees of freedom</dt><dd>1</dd></div>' +
+      '<div><dt>Chi-square p-value</dt><dd>' + fmtP(pChi) + '</dd></div>' +
+      '<div><dt>Fisher exact p-value</dt><dd>' + fmtP(pF) + '</dd></div>' +
+      '<div><dt>Odds ratio</dt><dd>' + orTxt + '</dd></div></dl>' +
+      '<div class="tbl"><table class="in"><thead><tr><th scope="col">Expected</th><th scope="col">Yes</th><th scope="col">No</th></tr></thead><tbody>' +
+      '<tr><th scope="row">Group A</th><td class="num">' + E[0].toFixed(2) + '</td><td class="num">' + E[1].toFixed(2) + '</td></tr>' +
+      '<tr><th scope="row">Group B</th><td class="num">' + E[2].toFixed(2) + '</td><td class="num">' + E[3].toFixed(2) + '</td></tr></tbody></table></div></div>' +
+      '<p class="callout' + (small ? ' warn' : '') + '">' +
+      (small ? 'An expected count is below 5, so the chi-square approximation is weak. Prefer Fisher&rsquo;s exact test here. ' : 'Every expected count is at least 5, so the chi-square approximation is reasonable. ') +
+      'At the ' + alpha + ' level, chi-square is ' + sig(pChi) + ' and Fisher is ' + sig(pF) + '.</p>';
+  }
+  ['#sa', '#sb', '#sc', '#sd', '#yates', '#alpha'].forEach(function (s) { $(s).addEventListener('input', statCompute); $(s).addEventListener('change', statCompute); });
+  var statPresets = [[18, 7, 9, 16], [3, 1, 1, 3]];
+  $$('[data-stat]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = statPresets[+b.getAttribute('data-stat')];
+      ['#sa', '#sb', '#sc', '#sd'].forEach(function (s, k) { $(s).value = v[k]; });
+      statCompute();
+    });
+  });
+  statCompute();
+
+  /* ---------- Section nav highlight ---------- */
+  var navLinks = $$('[data-nav]');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) navLinks.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id); });
+      });
+    }, { rootMargin: '-35% 0px -60% 0px' });
+    ['about', 'projects', 'lab', 'skills', 'experience', 'education', 'contact'].forEach(function (id) { io.observe(document.getElementById(id)); });
+  }
+
+  /* ---------- Rolling-origin explorer (synthetic series) ---------- */
+  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var rnd = mulberry(11), N = 72, obs = [], jit = [], i;
+  for (i = 0; i < N; i++) {
+    var surge = 0.95 * Math.exp(-Math.pow((i - 38) / 5, 2)) + 0.55 * Math.exp(-Math.pow((i - 60) / 4, 2));
+    obs.push(2.1 + 0.45 * Math.sin(i / 10) + 0.15 * Math.sin(i / 2.9 + 1) + surge + (rnd() - 0.5) * 0.08);
+    jit.push((rnd() - 0.5) * 0.16);
+  }
+  var per = [], mod = [], kSlope = 0.75, noiseAmt = 0.16;
+  function buildModel() {
+    for (var j = 1; j < N - 1; j++) { per[j] = obs[j]; mod[j] = obs[j] + kSlope * (obs[j] - obs[j - 1]) + jit[j] * (noiseAmt / 0.16); }
+  }
+  buildModel();
+  function stats(T) {
+    var sp = 0, sm = 0, qp = 0, qm = 0, n = 0, t, ep, em;
+    for (t = 1; t <= T; t++) { ep = Math.abs(obs[t + 1] - per[t]); em = Math.abs(obs[t + 1] - mod[t]); sp += ep; sm += em; qp += ep * ep; qm += em * em; n++; }
+    return { maeP: sp / n, maeM: sm / n, rmseP: Math.sqrt(qp / n), rmseM: Math.sqrt(qm / n) };
+  }
+  var W = 760, H = 300, ml = 46, mr = 14, mt = 14, mb = 32;
+  var ymin = Math.min.apply(null, obs) - 0.15, ymax = Math.max.apply(null, obs) + 0.15;
+  function X(v) { return ml + v * (W - ml - mr) / (N - 1); }
+  function Y(v) { return mt + (1 - (v - ymin) / (ymax - ymin)) * (H - mt - mb); }
+  function path(pts) { return 'M' + pts.map(function (p) { return X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join(' L'); }
+  var svg = $('#chart'), originEl = $('#origin'), originVal = $('#originVal'), tbody = $('#tbody');
+  var showObs = $('#showObs'), showPer = $('#showPer'), showMod = $('#showMod');
+  function f2(v) { return v.toFixed(2); }
+
+  function draw() {
+    var T = +originEl.value, s = '', v, t;
+    originVal.textContent = T;
+    s += '<g class="grid ax">';
+    for (v = Math.ceil(ymin * 2) / 2; v <= ymax; v += 0.5) s += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/><text x="' + (ml - 8) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + v.toFixed(1) + '</text>';
+    for (t = 0; t < N; t += 12) s += '<text x="' + X(t).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle">' + t + '</text>';
+    s += '<text x="' + (W - mr) + '" y="' + (H - 10) + '" text-anchor="end">hour</text></g>';
+    s += '<rect class="hist" x="' + ml + '" y="' + mt + '" width="' + (X(T) - ml).toFixed(1) + '" height="' + (H - mt - mb) + '"/>';
+    var all = [], past = [], pp = [], pm = [];
+    for (t = 0; t < N; t++) all.push([t, obs[t]]);
+    for (t = 0; t <= T; t++) past.push([t, obs[t]]);
+    for (t = 1; t <= T; t++) { pp.push([t + 1, per[t]]); pm.push([t + 1, mod[t]]); }
+    s += '<path class="l-obs-future" d="' + path(all) + '"/>';
+    if (showObs.checked) s += '<path class="l-obs" d="' + path(past) + '"/>';
+    if (showPer.checked && pp.length > 1) s += '<path class="l-per" d="' + path(pp) + '"/>';
+    if (showMod.checked && pm.length > 1) s += '<path class="l-mod" d="' + path(pm) + '"/>';
+    s += '<line class="origin" x1="' + X(T).toFixed(1) + '" x2="' + X(T).toFixed(1) + '" y1="' + mt + '" y2="' + (H - mb) + '"/>';
+    s += '<text class="o-lab" x="' + (X(T) - 6).toFixed(1) + '" y="' + (mt + 10) + '" text-anchor="end">origin</text>';
+    s += '<text class="o-lab" x="' + (X(T + 1) + 6).toFixed(1) + '" y="' + (mt + 10) + '" text-anchor="start">target</text>';
+    s += '<circle class="d-obs" cx="' + X(T + 1).toFixed(1) + '" cy="' + Y(obs[T + 1]).toFixed(1) + '" r="5"/>';
+    if (showPer.checked) s += '<circle class="d-per" cx="' + X(T + 1).toFixed(1) + '" cy="' + Y(per[T]).toFixed(1) + '" r="3.5"/>';
+    if (showMod.checked) s += '<circle class="d-mod" cx="' + X(T + 1).toFixed(1) + '" cy="' + Y(mod[T]).toFixed(1) + '" r="3.5"/>';
+    svg.innerHTML = s;
+
+    var st = stats(T);
+    var rel = st.maeP ? (st.maeP - st.maeM) / st.maeP * 100 : 0;
+    $('#verdict').textContent = rel >= 0
+      ? 'Up to hour ' + T + ', the model’s MAE is ' + rel.toFixed(0) + '% lower than persistence.'
+      : 'Up to hour ' + T + ', the model’s MAE is ' + Math.abs(rel).toFixed(0) + '% higher than persistence. Try less noise.';
+    tbody.innerHTML =
+      '<tr><td>Observed, hour ' + (T + 1) + '</td><td class="num">' + f2(obs[T + 1]) + '</td><td class="num">&ndash;</td><td class="num">&ndash;</td><td class="num">&ndash;</td></tr>' +
+      '<tr><td>Persistence baseline</td><td class="num">' + f2(per[T]) + '</td><td class="num">' + f2(Math.abs(obs[T + 1] - per[T])) + '</td><td class="num">' + f2(st.maeP) + '</td><td class="num">' + f2(st.rmseP) + '</td></tr>' +
+      '<tr><td>Model forecast</td><td class="num">' + f2(mod[T]) + '</td><td class="num">' + f2(Math.abs(obs[T + 1] - mod[T])) + '</td><td class="num">' + f2(st.maeM) + '</td><td class="num">' + f2(st.rmseM) + '</td></tr>';
+  }
+  originEl.addEventListener('input', draw);
+  var kEl = $('#kSlope'), nEl = $('#noiseAmt');
+  function onParams() {
+    kSlope = +kEl.value; noiseAmt = +nEl.value;
+    $('#kVal').textContent = kSlope.toFixed(2); $('#nVal').textContent = noiseAmt.toFixed(2);
+    buildModel(); draw();
+  }
+  kEl.addEventListener('input', onParams); nEl.addEventListener('input', onParams);
+  $('#resetParams').addEventListener('click', function () { kEl.value = 0.75; nEl.value = 0.16; onParams(); });
+  [showObs, showPer, showMod].forEach(function (c) { c.addEventListener('change', draw); });
+
+  var timer = null, playBtn = $('#play');
+  function stop() { clearInterval(timer); timer = null; playBtn.textContent = 'Play'; }
+  playBtn.addEventListener('click', function () {
+    if (timer) { stop(); return; }
+    if (+originEl.value >= +originEl.max) originEl.value = originEl.min;
+    playBtn.textContent = 'Pause';
+    timer = setInterval(function () {
+      if (+originEl.value >= +originEl.max) { stop(); return; }
+      originEl.value = +originEl.value + 1; draw();
+    }, 220);
+    draw();
+  });
+  draw();
+})();
+</script>
+</body>
+</html>
